@@ -1,0 +1,8 @@
+// Hibás példa a védésen való szemantikai hibakezelés bemutatásához
+MAP 5 x 5;
+HERO "Merlin" AT (0, 0) HP 50;
+WALL AT (1, 0);
+
+QUEST {
+    MOVE RIGHT; // Hiba! (1, 0) mezőn fal van!
+}

@@ -1,0 +1,26 @@
+program       ::= map_decl hero_decl { entity_decl } quest_block ;
+
+map_decl      ::= "MAP" expr "x" expr ";" ;
+hero_decl     ::= "HERO" STRING "AT" coord "HP" expr ";" ;
+
+entity_decl   ::= wall_decl | chest_decl | monster_decl ;
+wall_decl     ::= "WALL" "AT" coord ";" ;
+chest_decl    ::= "CHEST" "AT" coord "HEAL" expr ";" ;
+monster_decl  ::= "MONSTER" STRING "AT" coord "HP" expr "DMG" expr ";" ;
+
+quest_block   ::= "QUEST" block ;
+block         ::= "{" { statement } "}" ;
+
+statement     ::= var_decl | move_stmt | attack_stmt | loot_stmt | repeat_stmt | if_stmt ;
+var_decl      ::= "VAR" IDENT "=" expr ";" ;
+move_stmt     ::= "MOVE" direction ";" ;
+attack_stmt   ::= "ATTACK" STRING [ "CRITICAL" ] ";" ;
+loot_stmt     ::= "LOOT" [ "OPTIONAL" ] ";" ;
+repeat_stmt   ::= "REPEAT" expr "TIMES" block ;
+if_stmt       ::= "IF" condition block [ "ELSE" block ] ;
+
+condition     ::= expr ( ">" | "<" | "==" ) expr ;
+expr          ::= term { ( "+" | "-" ) term } ;
+term          ::= NUMBER | IDENT | "HERO.HP" | "(" expr ")" ;
+coord         ::= "(" expr "," expr ")" ;
+direction     ::= "UP" | "DOWN" | "LEFT" | "RIGHT" ;

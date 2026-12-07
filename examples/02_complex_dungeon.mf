@@ -1,0 +1,29 @@
+// Összetett pálya: változók, kifejezések, egymásba ágyazott ciklusok és elágazások
+MAP 8 x 6;
+HERO "Lancelot" AT (1, 1) HP 80;
+
+WALL AT (3, 1);
+WALL AT (3, 2);
+CHEST AT (1, 3) HEAL 25;
+MONSTER "Ork" AT (4, 3) HP 50 DMG 20;
+
+QUEST {
+    VAR step_count = 2;
+
+    REPEAT step_count TIMES {
+        MOVE DOWN;
+        LOOT OPTIONAL; // Első lépésnél (1,2) nincs láda, másodiknál (1,3) igen!
+    }
+
+    // Kifejezés használata ismétlésszámként: (2 + 1) = 3 lépés jobbra -> (4, 3) mellé, azaz (3, 3)-ra
+    REPEAT (step_count + 1) TIMES {
+        MOVE RIGHT;
+    }
+
+    // Feltételes elágazás a hős aktuális HP-ja alapján
+    IF HERO.HP > 90 {
+        ATTACK "Ork" CRITICAL; // 50 sebzés -> egyből legyőzi!
+    } ELSE {
+        ATTACK "Ork";
+    }
+}

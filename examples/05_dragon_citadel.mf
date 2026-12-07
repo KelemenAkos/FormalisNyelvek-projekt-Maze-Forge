@@ -1,0 +1,124 @@
+// =========================================================
+// MazeForge DSL — Komplex kazamata: A Sárkány Citadellája
+// Bemutatja: aritmetika, REPEAT TIMES, IF/ELSE, LOOT OPTIONAL, Boss harc
+// =========================================================
+
+MAP 14 x 10;
+HERO "Lancelot" AT (1, 1) HP 70;
+
+// --- Belső labirintus falai ---
+// Nyugati folyosó falai
+WALL AT (3, 0);
+WALL AT (3, 1);
+WALL AT (3, 2);
+WALL AT (3, 4);
+WALL AT (3, 5);
+
+// Középső terem falai
+WALL AT (6, 2);
+WALL AT (6, 3);
+WALL AT (6, 4);
+WALL AT (6, 5);
+WALL AT (6, 7);
+WALL AT (6, 8);
+
+// Keleti trónterem bejárata
+WALL AT (9, 1);
+WALL AT (9, 2);
+WALL AT (9, 3);
+WALL AT (9, 6);
+WALL AT (9, 7);
+WALL AT (9, 8);
+
+// --- Kincsesládák ---
+CHEST AT (1, 5) HEAL 35;
+CHEST AT (5, 1) HEAL 40;
+CHEST AT (8, 5) HEAL 50;
+CHEST AT (11, 2) HEAL 45;
+
+// --- Szörnyek (Őrszemek és a Főellenség) ---
+MONSTER "Skeleton_Guard" AT (1, 3) HP 50 DMG 15;
+MONSTER "Cave_Troll" AT (5, 6) HP 75 DMG 22;
+MONSTER "Shadow_Knight" AT (8, 3) HP 75 DMG 25;
+MONSTER "Ancient_Dragon" AT (12, 5) HP 125 DMG 30;
+
+// --- Küldetés végrehajtása ---
+QUEST {
+    VAR east_steps = 3;
+
+    // 1. szakasz: Nyugati folyosó megtisztítása és az első láda
+    MOVE DOWN;
+    ATTACK "Skeleton_Guard" CRITICAL; // 50 sebzés -> egyből elesik!
+    MOVE DOWN;
+
+    REPEAT 2 TIMES {
+        MOVE DOWN;
+    }
+    LOOT; // (1, 5) láda -> +35 HP
+
+    MOVE DOWN; // Pozíció: (4, 6), közvetlenül a Troll (5, 6) mellett
+
+    // Átvágás a középső szektorba változóval
+    REPEAT east_steps TIMES {
+        MOVE RIGHT;
+    }
+
+    // 2. szakasz: Harc a Barlangi Trollal
+    ATTACK "Cave_Troll" CRITICAL; // 75 -> 25 HP, visszatámad (-22 HP)
+    ATTACK "Cave_Troll";          // 25 -> 0 HP, legyőzve!
+
+    // Feltételes gyógyulás: ha 85 HP alatt vagyunk, felmegyünk az északi ládához
+    IF HERO.HP < 85 {
+        MOVE RIGHT; // (5, 6)
+        REPEAT (east_steps + 2) TIMES {
+            MOVE UP; // (5, 1)
+        }
+        LOOT; // (5, 1) láda -> +40 HP
+        REPEAT (east_steps + 2) TIMES {
+            MOVE DOWN; // vissza (5, 6)-ra!
+        }
+    } ELSE {
+        MOVE RIGHT; // (5, 6) - készen állunk az y=6-os átjáróra
+    }
+
+    // 3. szakasz: Átjáró a keleti szárnyba (y=6) és az Árnyéklovag legyőzése
+    REPEAT east_steps TIMES {
+        MOVE RIGHT; // (5, 6) -> (8, 6)
+    }
+    REPEAT 2 TIMES {
+        MOVE UP; // (8, 6) -> (8, 4), közvetlenül az Árnyéklovag (8, 3) alatt
+    }
+
+    // Opcionális láda-ellenőrzés útközben (itt nincs láda, biztonságosan átugorja)
+    LOOT OPTIONAL;
+
+    ATTACK "Shadow_Knight" CRITICAL; // 75 -> 25 HP, visszatámad (-25 HP)
+    ATTACK "Shadow_Knight";          // 25 -> 0 HP, legyőzve!
+
+    // Felkészülés a Sárkányra: déli nagy gyógyítóláda kinyitása
+    MOVE DOWN;
+    LOOT; // (8, 5) láda -> +50 HP
+
+    // 4. szakasz: Belépés a Sárkány tróntermébe
+    REPEAT east_steps TIMES {
+        MOVE RIGHT;
+    }
+    // Ha még mindig sérült a hős, felszedi az északkeleti tartalék ládát is
+    IF HERO.HP < 110 {
+        REPEAT east_steps TIMES {
+            MOVE UP;
+        }
+        LOOT; // (11, 2) láda -> +45 HP
+        REPEAT east_steps TIMES {
+            MOVE DOWN;
+        }
+    }
+
+    // Végső leszámolás az Ősi Sárkánnyal (12, 5)
+    ATTACK "Ancient_Dragon" CRITICAL; // 125 -> 75 HP (-30 HP)
+    ATTACK "Ancient_Dragon" CRITICAL; // 75 -> 25 HP (-30 HP)
+    ATTACK "Ancient_Dragon";          // 25 -> 0 HP -> GYŐZELEM!
+
+    // Győzelmi lépés a sárkány helyére
+    MOVE RIGHT;
+}

@@ -1,0 +1,28 @@
+// Alap küldetés: mozgás, harc és gyógyítás
+MAP 7 x 5;
+HERO "Arthur" AT (0, 0) HP 100;
+
+WALL AT (2, 1);
+WALL AT (2, 2);
+MONSTER "Goblin" AT (3, 0) HP 40 DMG 15;
+CHEST AT (4, 2) HEAL 30;
+
+QUEST {
+    // 2 lépés jobbra -> (2, 0), közvetlenül a Goblin mellé
+    REPEAT 2 TIMES {
+        MOVE RIGHT;
+    }
+
+    // Goblin megtámadása (40 HP-ja van, 25-öt sebzünk -> visszatámad 15-tel, majd kivégezzük)
+    ATTACK "Goblin";
+    ATTACK "Goblin";
+
+    // Továbbhaladás a ládához (4, 2)
+    MOVE RIGHT;
+    MOVE RIGHT;
+    MOVE DOWN;
+    MOVE DOWN;
+
+    // Életerő visszatöltése
+    LOOT;
+}

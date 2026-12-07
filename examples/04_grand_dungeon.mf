@@ -1,0 +1,62 @@
+// === NAGY KAZAMATA KÜLDETÉS (Minden mechanika egyben) ===
+MAP 10 x 8;
+HERO "Arthur" AT (0, 0) HP 100;
+
+// Labirintus falai (az y=2 sorban szabad az átjárás a (5,2) ládához!)
+WALL AT (2, 0);
+WALL AT (2, 1);
+WALL AT (2, 3);
+WALL AT (4, 3);
+WALL AT (4, 4);
+WALL AT (4, 5);
+WALL AT (6, 0);
+WALL AT (6, 1);
+
+// Ládák (gyógyító italok)
+CHEST AT (0, 3) HEAL 25;
+CHEST AT (5, 2) HEAL 40;
+
+// Szörnyek (egy őrszem és a főellenség)
+MONSTER "Csontváz" AT (1, 2) HP 40 DMG 15;
+MONSTER "Sárkány" AT (7, 4) HP 75 DMG 30;
+
+QUEST {
+    VAR patrol = 3;
+
+    // 1. Szakasz: Indulás lefelé a (0, 3) ládáig
+    REPEAT patrol TIMES {
+        MOVE DOWN;
+        LOOT OPTIONAL;
+    }
+
+    // 2. Szakasz: Felsétálunk a Csontváz mellé a (0, 2) mezőre és legyőzzük
+    MOVE UP;
+
+    IF HERO.HP > 90 {
+        ATTACK "Csontváz" CRITICAL;
+    } ELSE {
+        ATTACK "Csontváz";
+    }
+
+    // 3. Szakasz: Átkelés a falak közötti résen (2, 2) a második ládához (5, 2)
+    REPEAT (patrol + 2) TIMES {
+        MOVE RIGHT;
+    }
+
+    LOOT;
+
+    // 4. Szakasz: Megközelítjük a Sárkányt (7, 4) -> a (6, 4) mezőre állunk mellé
+    MOVE RIGHT;
+    REPEAT (patrol - 1) TIMES {
+        MOVE DOWN;
+    }
+
+    // 5. Szakasz: Végső csata a Sárkánnyal (75 HP, 30 DMG)
+    ATTACK "Sárkány" CRITICAL;
+
+    IF HERO.HP > 50 {
+        ATTACK "Sárkány";
+    } ELSE {
+        MOVE LEFT;
+    }
+}
